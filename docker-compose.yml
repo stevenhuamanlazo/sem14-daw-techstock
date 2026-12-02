@@ -1,3 +1,4 @@
+# IA: Docker no conectaba con el motor por falta de WSL → Solución manual: instalar WSL con 'wsl --install --no-distribution', reiniciar y abrir Docker Desktop
 services:
   web:
     build: .
