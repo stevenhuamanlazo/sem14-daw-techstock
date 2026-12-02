@@ -17,10 +17,13 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import include, path
 
+from django.views.generic import TemplateView
+
 from api.health import health
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('health/', health),
+    path('', TemplateView.as_view(template_name='api/dashboard.html')),
     path('api/', include('api.urls')),
 ]
