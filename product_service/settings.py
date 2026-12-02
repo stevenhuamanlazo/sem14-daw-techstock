@@ -135,3 +135,8 @@ if os.getenv("DB_ENGINE") == "postgres":
             "OPTIONS": {"connect_timeout": 3},
         }
     }
+
+REST_FRAMEWORK = {
+    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
+    "PAGE_SIZE": 10,
+}
