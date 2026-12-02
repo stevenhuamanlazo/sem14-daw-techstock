@@ -75,3 +75,8 @@ Se usó Claude como asistente para generar código y comandos PowerShell (inclui
 | `python manage.py test api` | Pruebas de API, stock y health |
 
 Cada push ejecuta las pruebas y construye la imagen con GitHub Actions.
+
+## Documentación interactiva
+
+Swagger disponible en http://localhost:8000/api/docs/ (esquema en `/api/schema/`).
+El panel principal muestra stock por categoría e historial de movimientos.
