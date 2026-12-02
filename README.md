@@ -36,3 +36,30 @@ flowchart LR
 | GET | /api/products/summary/ | Resumen valorizado |
 | GET, POST | /api/movements/ | Entradas y salidas |
 
+## Decisiones técnicas
+
+- Multi-stage build sobre `python:3.11-slim` y usuario no-root `app`.
+- `requirements.txt` se copia primero para aprovechar la caché de capas.
+- PostgreSQL sin puertos publicados, en una red interna.
+- Credenciales en `.env`, fuera del repositorio.
+- `/health/` devuelve 200 solo si la base de datos responde; si no, 503.
+- Gunicorn como servidor y WhiteNoise para archivos estáticos.
+- Rango de puertos 8000-8001 para poder escalar a dos réplicas.
+
+## Comandos de operación
+
+- `docker compose ps`
+- `docker compose logs web`
+- `docker compose up -d --scale web=2`
+- `docker stats --no-stream`
+- `docker compose down`
+
+## Problemas encontrados
+
+- Django generó comillas simples y los reemplazos no registraban la app `api`; se corrigió `INSTALLED_APPS`.
+- Docker no estaba instalado y faltaba WSL; se instalaron ambos y se reinició el equipo.
+
+## Uso de IA
+
+Se usó Claude como asistente para generar código y comandos PowerShell (incluidos Dockerfile, Compose y health check) y para depurar errores, con autorización del docente.
+
