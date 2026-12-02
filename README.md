@@ -23,3 +23,16 @@ flowchart LR
   D --- V[(volumen postgres_data)]
 ```
 
+## Endpoints
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | / | Panel de inventario |
+| GET | /health/ | Estado del servicio y la base de datos |
+| GET, POST | /api/categories/ | Categorías |
+| GET, POST | /api/products/ | Productos (`?search=`, `?ordering=`) |
+| GET, PUT, PATCH, DELETE | /api/products/{id}/ | Detalle de producto |
+| GET | /api/products/low-stock/ | Stock bajo |
+| GET | /api/products/summary/ | Resumen valorizado |
+| GET, POST | /api/movements/ | Entradas y salidas |
+
