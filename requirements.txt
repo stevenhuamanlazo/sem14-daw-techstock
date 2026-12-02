@@ -4,3 +4,5 @@ gunicorn>=23,<24
 psycopg[binary]>=3.2.10,<3.4
 
 whitenoise>=6.8,<7
+
+drf-spectacular[sidecar]>=0.28,<1

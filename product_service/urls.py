@@ -27,3 +27,10 @@ urlpatterns = [
     path('', TemplateView.as_view(template_name='api/dashboard.html')),
     path('api/', include('api.urls')),
 ]
+
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+
+urlpatterns += [
+    path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
+    path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema")),
+]

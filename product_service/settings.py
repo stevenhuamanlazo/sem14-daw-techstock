@@ -32,6 +32,8 @@ ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split("
 # Application definition
 
 INSTALLED_APPS = [
+    'drf_spectacular',
+    'drf_spectacular_sidecar',
     'rest_framework',
     'api',
     'django.contrib.admin',
@@ -157,3 +159,12 @@ LOGGING = {
 }
 
 STATIC_ROOT = BASE_DIR / "staticfiles"
+
+REST_FRAMEWORK["DEFAULT_SCHEMA_CLASS"] = "drf_spectacular.openapi.AutoSchema"
+SPECTACULAR_SETTINGS = {
+    "TITLE": "TechStock API",
+    "DESCRIPTION": "Microservicio de catalogo e inventario",
+    "VERSION": "1.0.0",
+    "SWAGGER_UI_DIST": "SIDECAR",
+    "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
+}
