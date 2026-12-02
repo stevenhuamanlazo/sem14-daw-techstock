@@ -1,10 +1,10 @@
 from django.db.models import F, Sum
-from rest_framework import filters, viewsets
+from rest_framework import filters, mixins, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
-from .models import Category, Product
-from .serializers import CategorySerializer, ProductSerializer
+from .models import Category, Product, StockMovement
+from .serializers import CategorySerializer, ProductSerializer, StockMovementSerializer
 
 
 class CategoryViewSet(viewsets.ModelViewSet):
@@ -38,3 +38,9 @@ class ProductViewSet(viewsets.ModelViewSet):
             "inventory_value": f"{totals['value'] or 0:.2f}",
             "low_stock_products": products.filter(stock__lte=5).count(),
         })
+
+
+class StockMovementViewSet(mixins.CreateModelMixin, mixins.ListModelMixin,
+                           mixins.RetrieveModelMixin, viewsets.GenericViewSet):
+    queryset = StockMovement.objects.select_related("product")
+    serializer_class = StockMovementSerializer
