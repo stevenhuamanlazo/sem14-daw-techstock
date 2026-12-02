@@ -48,6 +48,18 @@
       <tbody id="rows"></tbody>
     </table>
   </section>
+  <section>
+    <h2>Stock por categoría</h2>
+    <div id="chart"></div>
+  </section>
+  <section>
+    <h2>Últimos movimientos</h2>
+    <table>
+      <thead><tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th>Cantidad</th></tr></thead>
+      <tbody id="history"></tbody>
+    </table>
+  </section>
+  <p><a href="/api/docs/">Documentación de la API</a> &middot; <a href="/health/">Estado del servicio</a></p>
 </main>
 <script>
 const $ = id => document.getElementById(id);
@@ -85,6 +97,33 @@ $("form").addEventListener("submit", async event => {
   if (response.ok) { $("quantity").value = ""; load(); }
 });
 load();
+
+async function extras() {
+  const products = (await getJson("/api/products/")).results;
+  const totals = {};
+  for (const p of products) totals[p.category_name] = (totals[p.category_name] || 0) + p.stock;
+  const max = Math.max(1, ...Object.values(totals));
+  $("chart").replaceChildren();
+  for (const [name, units] of Object.entries(totals)) {
+    const label = document.createElement("div");
+    label.textContent = name + ": " + units + " unidades";
+    const bar = document.createElement("div");
+    bar.style.cssText = "height:12px;background:#2563eb;border-radius:6px;margin:4px 0 12px;width:" + (units / max * 100) + "%";
+    $("chart").append(label, bar);
+  }
+  const movements = (await getJson("/api/movements/")).results;
+  const names = Object.fromEntries(products.map(p => [p.id, p.name]));
+  $("history").replaceChildren();
+  for (const m of movements) {
+    const row = $("history").insertRow();
+    for (const value of [new Date(m.created_at).toLocaleString("es-PE"), names[m.product] || m.product,
+        m.movement_type === "IN" ? "Entrada" : "Salida", m.quantity])
+      row.insertCell().textContent = value;
+  }
+}
+const baseLoad = load;
+load = async () => { await baseLoad(); await extras(); };
+extras();
 </script>
 </body>
 </html>
