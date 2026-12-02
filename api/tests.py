@@ -1,3 +1,4 @@
+from django.contrib.auth.models import User
 from rest_framework import status
 from rest_framework.test import APITestCase
 
@@ -6,6 +7,7 @@ from .models import Category, Product
 
 class ProductApiTests(APITestCase):
     def setUp(self):
+        self.client.force_authenticate(User.objects.create_user("tester"))
         self.category = Category.objects.create(name="Laptops")
         self.product = Product.objects.create(
             sku="LAP-001", name="Laptop", price="2500.00",
@@ -42,3 +44,11 @@ class ProductApiTests(APITestCase):
     def test_summary(self):
         response = self.client.get("/api/products/summary/")
         self.assertEqual(response.data["inventory_value"], "7500.00")
+
+    def test_anonymous_cannot_register_movement(self):
+        self.client.force_authenticate(None)
+        self.assertEqual(self.move("IN", 1).status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_anonymous_can_read(self):
+        self.client.force_authenticate(None)
+        self.assertEqual(self.client.get("/api/products/").status_code, 200)

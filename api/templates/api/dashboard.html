@@ -45,6 +45,8 @@ form{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 #toast.show{opacity:1}#toast.error{background:var(--bad)}
 @media(max-width:1000px){.grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){body{grid-template-columns:minmax(0,1fr)}aside{min-width:0}aside{position:static;height:auto}.logo{margin-bottom:8px}.status{margin-top:8px}main{padding:18px}}
+.session{display:grid;gap:6px;padding:10px 12px}.session button{cursor:pointer;background:transparent;color:#fff;border-color:#ffffff44}
+.primary:disabled{opacity:.45;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -55,6 +57,11 @@ form{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
   <a href="#movimientos">Movimientos</a>
   <a href="/api/docs/">API (Swagger)</a>
   <a href="/health/">Health check</a>
+  {% if user.is_authenticated %}
+  <form method="post" action="/logout/" class="session">{% csrf_token %}<small>Sesión: {{ user.username }}</small><button>Cerrar sesión</button></form>
+  {% else %}
+  <a href="/login/">Iniciar sesión</a>
+  {% endif %}
   <div class="status"><span class="dot" id="dot"></span><span id="health">Comprobando...</span></div>
 </aside>
 <main>
@@ -82,12 +89,14 @@ form{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
     <div class="stack">
       <section class="card">
         <h2>Registrar movimiento</h2>
+        {% csrf_token %}
+        {% if not user.is_authenticated %}<p class="sub"><a href="/login/">Inicia sesión</a> para registrar entradas y salidas.</p>{% endif %}
         <form id="form">
           <select id="product" required aria-label="Producto"></select>
           <select id="type" aria-label="Tipo"><option value="IN">Entrada</option><option value="OUT">Salida</option></select>
           <input id="quantity" type="number" min="1" placeholder="Cantidad" required>
           <input id="note" maxlength="200" placeholder="Nota (opcional)">
-          <button class="primary">Guardar movimiento</button>
+          <button class="primary" {% if not user.is_authenticated %}disabled{% endif %}>Guardar movimiento</button>
         </form>
       </section>
       <section class="card"><h2>Stock por categoría</h2><div id="chart"></div></section>
@@ -181,7 +190,7 @@ function toast(text, error) {
 $("search").addEventListener("input", drawTable);
 $("form").addEventListener("submit", async e => {
   e.preventDefault();
-  const res = await fetch("/api/movements/", {method: "POST", headers: {"Content-Type": "application/json"},
+  const res = await fetch("/api/movements/", {method: "POST", headers: {"Content-Type": "application/json", "X-CSRFToken": document.querySelector("[name=csrfmiddlewaretoken]").value},
     body: JSON.stringify({product: $("product").value, movement_type: $("type").value, quantity: $("quantity").value, note: $("note").value})});
   const body = await res.json();
   toast(res.ok ? "Movimiento registrado" : Object.values(body).flat().join(" "), !res.ok);
