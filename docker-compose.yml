@@ -1,4 +1,10 @@
 # IA: Docker no conectaba con el motor por falta de WSL → Solución manual: instalar WSL con 'wsl --install --no-distribution', reiniciar y abrir Docker Desktop
+x-logging: &logs
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   web:
     build: .
@@ -12,6 +18,9 @@ services:
       - frontend
       - backend
     restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.75
+    logging: *logs
 
   db:
     image: postgres:15-alpine
@@ -29,6 +38,9 @@ services:
       timeout: 3s
       retries: 10
     restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.75
+    logging: *logs
 
 volumes:
   postgres_data:
