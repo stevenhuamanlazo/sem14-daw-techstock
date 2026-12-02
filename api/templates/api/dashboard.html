@@ -5,125 +5,189 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TechStock | Panel de inventario</title>
 <style>
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: "Segoe UI", sans-serif; background: #f1f5f9; color: #0f172a; }
-  header { background: #0f172a; color: #fff; padding: 20px 32px; }
-  header h1 { margin: 0; font-size: 22px; }
-  main { max-width: 1100px; margin: auto; padding: 24px; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
-  .card, section { background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 1px 4px #0001; }
-  .card b { display: block; font-size: 26px; margin-top: 6px; }
-  section { margin-top: 20px; overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-  th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e2e8f0; }
-  .low { color: #b91c1c; font-weight: 600; }
-  input, select, button { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 6px; margin: 4px 4px 0 0; }
-  button { background: #2563eb; color: #fff; border: 0; cursor: pointer; }
+:root{--ink:#12211f;--muted:#667a76;--bg:#f3f5f2;--card:#fff;--line:#e3e8e4;--brand:#0f766e;--dark:#0b2b28;--warn:#b45309;--bad:#b91c1c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside{background:var(--dark);color:#cfe3df;padding:24px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.logo{font-size:21px;font-weight:700;color:#fff;margin:0 8px 28px}.logo span{color:#5eead4}
+aside a{color:inherit;text-decoration:none;padding:10px 12px;border-radius:8px}
+aside a:hover{background:#ffffff14;color:#fff}
+.status{margin-top:auto;padding:12px;border:1px solid #ffffff22;border-radius:10px;font-size:13px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#f59e0b;margin-right:8px}
+main{padding:28px 32px;min-width:0}
+h1{font-size:25px}.sub{color:var(--muted);margin:4px 0 22px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.kpi small{color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+.kpi strong{display:block;font-size:27px;margin-top:8px;font-variant-numeric:tabular-nums}
+.kpi.alert{border-left:4px solid var(--bad)}.kpi.alert strong{color:var(--bad)}
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-top:14px;align-items:start}
+.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
+h2{font-size:15px;margin-bottom:14px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+input,select,button{max-width:100%;min-width:0;font:inherit;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:#fff}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--brand)}
+#search{flex:1;min-width:180px}
+.chip{cursor:pointer;border-radius:99px;font-size:13px}.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;padding:8px}
+td{padding:12px 8px;border-top:1px solid var(--line)}
+.sku{font-family:Consolas,monospace;font-size:12px;color:var(--muted)}
+.badge{padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;background:#dcfce7;color:#166534}
+.badge.low{background:#fef3c7;color:var(--warn)}.badge.out{background:#fee2e2;color:var(--bad)}
+form{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.primary{background:var(--brand);color:#fff;border:0;font-weight:600;cursor:pointer}
+.bar{height:8px;background:var(--line);border-radius:9px;margin:6px 0 14px;overflow:hidden}.bar i{display:block;height:100%;background:var(--brand)}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.move{padding:10px 0;border-top:1px solid var(--line)}.move small{color:var(--muted)}
+.in{color:var(--brand);font-weight:700}.out-q{color:var(--bad);font-weight:700}
+#toast{position:fixed;right:24px;bottom:24px;padding:13px 18px;border-radius:10px;background:var(--dark);color:#fff;opacity:0;transition:opacity .3s;pointer-events:none}
+#toast.show{opacity:1}#toast.error{background:var(--bad)}
+@media(max-width:1000px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){body{grid-template-columns:minmax(0,1fr)}aside{min-width:0}aside{position:static;height:auto}.logo{margin-bottom:8px}.status{margin-top:8px}main{padding:18px}}
 </style>
 </head>
 <body>
-<header><h1>TechStock &middot; Control de inventario</h1></header>
+<aside>
+  <div class="logo">Tech<span>Stock</span></div>
+  <a href="#resumen">Resumen</a>
+  <a href="#inventario">Inventario</a>
+  <a href="#movimientos">Movimientos</a>
+  <a href="/api/docs/">API (Swagger)</a>
+  <a href="/health/">Health check</a>
+  <div class="status"><span class="dot" id="dot"></span><span id="health">Comprobando...</span></div>
+</aside>
 <main>
-  <div class="cards">
-    <div class="card">Productos<b id="total_products">-</b></div>
-    <div class="card">Unidades<b id="total_units">-</b></div>
-    <div class="card">Valor del inventario (S/)<b id="inventory_value">-</b></div>
-    <div class="card">Con stock bajo<b id="low_stock_products" class="low">-</b></div>
+  <h1 id="resumen">Control de inventario</h1>
+  <p class="sub">Tienda de tecnología &middot; <span id="updated"></span></p>
+  <div class="kpis">
+    <div class="card kpi"><small>Productos</small><strong id="total_products">-</strong></div>
+    <div class="card kpi"><small>Unidades en almacén</small><strong id="total_units">-</strong></div>
+    <div class="card kpi"><small>Valor del inventario</small><strong id="inventory_value">-</strong></div>
+    <div class="card kpi alert"><small>Con stock bajo</small><strong id="low_stock_products">-</strong></div>
   </div>
-  <section>
-    <h2>Registrar movimiento</h2>
-    <form id="form">
-      <select id="product" required></select>
-      <select id="type"><option value="IN">Entrada</option><option value="OUT">Salida</option></select>
-      <input id="quantity" type="number" min="1" placeholder="Cantidad" required>
-      <button>Guardar</button>
-    </form>
-    <p id="message"></p>
-  </section>
-  <section>
-    <h2>Productos</h2>
-    <input id="search" placeholder="Buscar por nombre o SKU">
-    <table>
-      <thead><tr><th>SKU</th><th>Producto</th><th>Categoría</th><th>Precio (S/)</th><th>Stock</th></tr></thead>
-      <tbody id="rows"></tbody>
-    </table>
-  </section>
-  <section>
-    <h2>Stock por categoría</h2>
-    <div id="chart"></div>
-  </section>
-  <section>
-    <h2>Últimos movimientos</h2>
-    <table>
-      <thead><tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th>Cantidad</th></tr></thead>
-      <tbody id="history"></tbody>
-    </table>
-  </section>
-  <p><a href="/api/docs/">Documentación de la API</a> &middot; <a href="/health/">Estado del servicio</a></p>
+  <div class="grid">
+    <div class="stack">
+      <section class="card" id="inventario">
+        <h2>Inventario</h2>
+        <div class="tools"><input id="search" placeholder="Buscar por nombre, SKU o categoría"></div>
+        <div class="tools" id="chips"></div>
+        <div class="scroll"><table>
+          <thead><tr><th>Producto</th><th>Categoría</th><th>Precio</th><th>Stock</th><th>Estado</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table></div>
+      </section>
+      <section class="card" id="movimientos"><h2>Últimos movimientos</h2><div id="history"></div></section>
+    </div>
+    <div class="stack">
+      <section class="card">
+        <h2>Registrar movimiento</h2>
+        <form id="form">
+          <select id="product" required aria-label="Producto"></select>
+          <select id="type" aria-label="Tipo"><option value="IN">Entrada</option><option value="OUT">Salida</option></select>
+          <input id="quantity" type="number" min="1" placeholder="Cantidad" required>
+          <input id="note" maxlength="200" placeholder="Nota (opcional)">
+          <button class="primary">Guardar movimiento</button>
+        </form>
+      </section>
+      <section class="card"><h2>Stock por categoría</h2><div id="chart"></div></section>
+    </div>
+  </div>
 </main>
+<div id="toast" role="status"></div>
 <script>
 const $ = id => document.getElementById(id);
-const getJson = async url => (await fetch(url)).json();
+const money = v => new Intl.NumberFormat("es-PE", {style: "currency", currency: "PEN"}).format(v);
+const el = (tag, text, cls) => { const n = document.createElement(tag); n.textContent = text ?? ""; if (cls) n.className = cls; return n; };
+let products = [], category = "Todas";
 
-async function load() {
-  const summary = await getJson("/api/products/summary/");
-  for (const [key, value] of Object.entries(summary)) $(key).textContent = value;
-  const term = encodeURIComponent($("search").value);
-  const data = await getJson("/api/products/?search=" + term);
-  const selected = $("product").value;
-  $("rows").replaceChildren();
-  $("product").replaceChildren();
-  for (const p of data.results) {
-    const row = $("rows").insertRow();
-    for (const value of [p.sku, p.name, p.category_name, p.price, p.stock])
-      row.insertCell().textContent = value;
-    if (p.stock <= 5) row.cells[4].className = "low";
-    $("product").add(new Option(p.name, p.id));
+async function getAll(url) {
+  let items = [];
+  while (url) {
+    const data = await (await fetch(url)).json();
+    items = items.concat(data.results);
+    url = data.next ? new URL(data.next).pathname + new URL(data.next).search : null;
   }
-  if (selected) $("product").value = selected;
+  return items;
 }
 
-$("search").addEventListener("input", load);
-$("form").addEventListener("submit", async event => {
-  event.preventDefault();
-  const response = await fetch("/api/movements/", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ product: $("product").value,
-      movement_type: $("type").value, quantity: $("quantity").value })
-  });
-  const body = await response.json();
-  $("message").textContent = response.ok ? "Movimiento registrado" : Object.values(body).flat().join(" ");
-  if (response.ok) { $("quantity").value = ""; load(); }
-});
-load();
+function drawTable() {
+  const term = $("search").value.toLowerCase();
+  const list = products.filter(p => (category === "Todas" || p.category_name === category) &&
+    (p.name + p.sku + p.category_name).toLowerCase().includes(term));
+  $("rows").replaceChildren();
+  for (const p of list) {
+    const row = $("rows").insertRow();
+    row.insertCell().append(el("div", p.name), el("div", p.sku, "sku"));
+    for (const v of [p.category_name, money(p.price), p.stock]) row.insertCell().textContent = v;
+    const state = p.stock === 0 ? ["Agotado", "out"] : p.stock <= 5 ? ["Stock bajo", "low"] : ["Disponible", ""];
+    row.insertCell().append(el("span", state[0], "badge " + state[1]));
+  }
+  if (!list.length) { const c = $("rows").insertRow().insertCell(); c.colSpan = 5; c.textContent = "No hay productos que coincidan."; }
+}
 
-async function extras() {
-  const products = (await getJson("/api/products/")).results;
+function drawSide(movements) {
   const totals = {};
   for (const p of products) totals[p.category_name] = (totals[p.category_name] || 0) + p.stock;
   const max = Math.max(1, ...Object.values(totals));
   $("chart").replaceChildren();
-  for (const [name, units] of Object.entries(totals)) {
-    const label = document.createElement("div");
-    label.textContent = name + ": " + units + " unidades";
-    const bar = document.createElement("div");
-    bar.style.cssText = "height:12px;background:#2563eb;border-radius:6px;margin:4px 0 12px;width:" + (units / max * 100) + "%";
-    $("chart").append(label, bar);
+  $("chips").replaceChildren();
+  for (const name of ["Todas", ...Object.keys(totals)]) {
+    const chip = el("button", name, "chip" + (name === category ? " on" : ""));
+    chip.onclick = () => { category = name; drawSide(movements); drawTable(); };
+    $("chips").append(chip);
   }
-  const movements = (await getJson("/api/movements/")).results;
+  for (const [name, units] of Object.entries(totals)) {
+    const row = el("div", "", "row"); row.append(el("span", name), el("b", units + " u."));
+    const bar = el("div", "", "bar"), fill = el("i"); fill.style.width = (units / max * 100) + "%"; bar.append(fill);
+    $("chart").append(row, bar);
+  }
   const names = Object.fromEntries(products.map(p => [p.id, p.name]));
   $("history").replaceChildren();
-  for (const m of movements) {
-    const row = $("history").insertRow();
-    for (const value of [new Date(m.created_at).toLocaleString("es-PE"), names[m.product] || m.product,
-        m.movement_type === "IN" ? "Entrada" : "Salida", m.quantity])
-      row.insertCell().textContent = value;
+  for (const m of movements.slice(0, 6)) {
+    const item = el("div", "", "move row"), left = el("div"), isIn = m.movement_type === "IN";
+    left.append(el("div", names[m.product]), el("small", new Date(m.created_at).toLocaleString("es-PE") + (m.note ? " · " + m.note : "")));
+    item.append(left, el("span", (isIn ? "+" : "−") + m.quantity, isIn ? "in" : "out-q"));
+    $("history").append(item);
   }
+  if (!movements.length) $("history").append(el("p", "Aún no hay movimientos registrados.", "sub"));
 }
-const baseLoad = load;
-load = async () => { await baseLoad(); await extras(); };
-extras();
+
+async function load() {
+  const summary = await (await fetch("/api/products/summary/")).json();
+  for (const [k, v] of Object.entries(summary)) $(k).textContent = k === "inventory_value" ? money(v) : v;
+  products = await getAll("/api/products/");
+  const movements = await getAll("/api/movements/");
+  const selected = $("product").value;
+  $("product").replaceChildren(...products.map(p => new Option(p.name, p.id)));
+  if (selected) $("product").value = selected;
+  drawSide(movements); drawTable();
+  $("updated").textContent = "Actualizado " + new Date().toLocaleTimeString("es-PE");
+}
+
+async function checkHealth() {
+  let ok = false;
+  try { ok = (await fetch("/health/")).ok; } catch {}
+  $("dot").style.background = ok ? "#34d399" : "#ef4444";
+  $("health").textContent = ok ? "Servicio y base de datos activos" : "Base de datos sin respuesta";
+}
+
+function toast(text, error) {
+  $("toast").textContent = text;
+  $("toast").className = "show" + (error ? " error" : "");
+  setTimeout(() => $("toast").className = "", 3500);
+}
+
+$("search").addEventListener("input", drawTable);
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const res = await fetch("/api/movements/", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({product: $("product").value, movement_type: $("type").value, quantity: $("quantity").value, note: $("note").value})});
+  const body = await res.json();
+  toast(res.ok ? "Movimiento registrado" : Object.values(body).flat().join(" "), !res.ok);
+  if (res.ok) { $("quantity").value = ""; $("note").value = ""; load(); }
+});
+load(); checkHealth(); setInterval(checkHealth, 15000);
 </script>
 </body>
 </html>
