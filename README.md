@@ -63,3 +63,15 @@ flowchart LR
 
 Se usó Claude como asistente para generar código y comandos PowerShell (incluidos Dockerfile, Compose y health check) y para depurar errores, con autorización del docente.
 
+
+## Validación y calidad
+
+| Prueba | Resultado esperado |
+|---|---|
+| `/health/` con la base de datos activa | 200 |
+| `/health/` con `docker compose stop db` | 503 |
+| `docker compose exec web whoami` | app |
+| `docker compose up -d --scale web=2` | Réplicas en los puertos 8000 y 8001 |
+| `python manage.py test api` | Pruebas de API, stock y health |
+
+Cada push ejecuta las pruebas y construye la imagen con GitHub Actions.
