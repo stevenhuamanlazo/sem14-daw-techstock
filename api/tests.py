@@ -52,3 +52,7 @@ class ProductApiTests(APITestCase):
     def test_anonymous_can_read(self):
         self.client.force_authenticate(None)
         self.assertEqual(self.client.get("/api/products/").status_code, 200)
+
+    def test_export_csv(self):
+        response = self.client.get("/api/products/export/")
+        self.assertIn("LAP-001", response.content.decode("utf-8-sig"))

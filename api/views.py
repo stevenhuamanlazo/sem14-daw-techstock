@@ -1,4 +1,7 @@
+import csv
+
 from django.db.models import F, Sum
+from django.http import HttpResponse
 from rest_framework import filters, mixins, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -25,6 +28,23 @@ class ProductViewSet(viewsets.ModelViewSet):
         page = self.paginate_queryset(products)
         serializer = self.get_serializer(page, many=True)
         return self.get_paginated_response(serializer.data)
+
+    @action(detail=False)
+    def export(self, request):
+        response = HttpResponse(content_type="text/csv; charset=utf-8")
+        response["Content-Disposition"] = 'attachment; filename="inventario.csv"'
+        response.write("\ufeff")
+        writer = csv.writer(response, delimiter=";")
+        writer.writerow(["SKU", "Producto", "Categoria", "Precio", "Stock"])
+
+        def safe(text):
+            # Evita que Excel interprete el texto como formula
+            return "'" + text if text.startswith(("=", "+", "-", "@")) else text
+
+        for p in self.filter_queryset(self.get_queryset()):
+            writer.writerow([safe(p.sku), safe(p.name), safe(p.category.name),
+                             p.price, p.stock])
+        return response
 
     @action(detail=False)
     def summary(self, request):
