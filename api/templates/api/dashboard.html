@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TechStock | Panel de inventario</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", sans-serif; background: #f1f5f9; color: #0f172a; }
+  header { background: #0f172a; color: #fff; padding: 20px 32px; }
+  header h1 { margin: 0; font-size: 22px; }
+  main { max-width: 1100px; margin: auto; padding: 24px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+  .card, section { background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 1px 4px #0001; }
+  .card b { display: block; font-size: 26px; margin-top: 6px; }
+  section { margin-top: 20px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e2e8f0; }
+  .low { color: #b91c1c; font-weight: 600; }
+  input, select, button { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 6px; margin: 4px 4px 0 0; }
+  button { background: #2563eb; color: #fff; border: 0; cursor: pointer; }
+</style>
+</head>
+<body>
+<header><h1>TechStock &middot; Control de inventario</h1></header>
+<main>
+  <div class="cards">
+    <div class="card">Productos<b id="total_products">-</b></div>
+    <div class="card">Unidades<b id="total_units">-</b></div>
+    <div class="card">Valor del inventario (S/)<b id="inventory_value">-</b></div>
+    <div class="card">Con stock bajo<b id="low_stock_products" class="low">-</b></div>
+  </div>
+  <section>
+    <h2>Registrar movimiento</h2>
+    <form id="form">
+      <select id="product" required></select>
+      <select id="type"><option value="IN">Entrada</option><option value="OUT">Salida</option></select>
+      <input id="quantity" type="number" min="1" placeholder="Cantidad" required>
+      <button>Guardar</button>
+    </form>
+    <p id="message"></p>
+  </section>
+  <section>
+    <h2>Productos</h2>
+    <input id="search" placeholder="Buscar por nombre o SKU">
+    <table>
+      <thead><tr><th>SKU</th><th>Producto</th><th>Categoría</th><th>Precio (S/)</th><th>Stock</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const getJson = async url => (await fetch(url)).json();
+
+async function load() {
+  const summary = await getJson("/api/products/summary/");
+  for (const [key, value] of Object.entries(summary)) $(key).textContent = value;
+  const term = encodeURIComponent($("search").value);
+  const data = await getJson("/api/products/?search=" + term);
+  const selected = $("product").value;
+  $("rows").replaceChildren();
+  $("product").replaceChildren();
+  for (const p of data.results) {
+    const row = $("rows").insertRow();
+    for (const value of [p.sku, p.name, p.category_name, p.price, p.stock])
+      row.insertCell().textContent = value;
+    if (p.stock <= 5) row.cells[4].className = "low";
+    $("product").add(new Option(p.name, p.id));
+  }
+  if (selected) $("product").value = selected;
+}
+
+$("search").addEventListener("input", load);
+$("form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const response = await fetch("/api/movements/", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ product: $("product").value,
+      movement_type: $("type").value, quantity: $("quantity").value })
+  });
+  const body = await response.json();
+  $("message").textContent = response.ok ? "Movimiento registrado" : Object.values(body).flat().join(" ");
+  if (response.ok) { $("quantity").value = ""; load(); }
+});
+load();
+</script>
+</body>
+</html>
