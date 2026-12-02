@@ -1,3 +1,4 @@
+from django.db.models import F, Sum
 from rest_framework import filters, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -24,3 +25,16 @@ class ProductViewSet(viewsets.ModelViewSet):
         page = self.paginate_queryset(products)
         serializer = self.get_serializer(page, many=True)
         return self.get_paginated_response(serializer.data)
+
+    @action(detail=False)
+    def summary(self, request):
+        products = Product.objects.all()
+        totals = products.aggregate(
+            units=Sum("stock"), value=Sum(F("stock") * F("price"))
+        )
+        return Response({
+            "total_products": products.count(),
+            "total_units": totals["units"] or 0,
+            "inventory_value": f"{totals['value'] or 0:.2f}",
+            "low_stock_products": products.filter(stock__lte=5).count(),
+        })
