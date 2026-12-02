@@ -1,18 +1,27 @@
-# TechStock - Microservicio de inventario
+<div align="center">
 
-Django 5, Django REST Framework, PostgreSQL 15, Gunicorn y Docker Compose.
+# 📦 TechStock
 
-**Autor:** Steven Huamanlazo Pariona
+**Control de inventario para una tienda de tecnología**
 
-## Instalación y despliegue
+![Django](https://img.shields.io/badge/Django-5.2-092E20?logo=django&logoColor=white)
+![DRF](https://img.shields.io/badge/DRF-3.16-A30000)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-4169E1?logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
 
-1. `git clone https://github.com/stevenhuamanlazo/sem14-daw-techstock.git`
-2. `cd sem14-daw-techstock`
-3. `copy .env.example .env` y cambiar la clave y la contraseña
-4. `docker compose up --build -d`
-5. `docker compose exec web python manage.py migrate`
-6. `docker compose exec web python manage.py seed_data`
-7. Abrir http://localhost:8000/
+</div>
+
+![Panel de inventario](docs/img/panel.png)
+
+## Características
+
+- Catálogo de productos con SKU y categorías, búsqueda y ordenamiento.
+- Entradas y salidas que actualizan el stock y rechazan salidas sin existencias.
+- Alertas de stock bajo y valorización del inventario en soles.
+- Panel web con filtros, historial e indicador del estado del servicio.
+- API REST documentada con Swagger.
+- Imagen multi-stage con usuario no-root y verificación de salud.
 
 ## Arquitectura
 
@@ -22,6 +31,18 @@ flowchart LR
   W -->|red interna backend, 5432| D[(db: PostgreSQL 15)]
   D --- V[(volumen postgres_data)]
 ```
+
+## Inicio rápido
+
+1. `git clone https://github.com/stevenhuamanlazo/sem14-daw-techstock.git`
+2. `cd sem14-daw-techstock`
+3. `copy .env.example .env` y cambiar la clave y la contraseña
+4. `docker compose up --build -d`
+5. `docker compose exec web python manage.py migrate`
+6. `docker compose exec web python manage.py seed_data`
+7. Abrir http://localhost:8000/
+
+La documentación Swagger queda en http://localhost:8000/api/docs/. Al ejecutar una sola réplica, Docker puede asignar el puerto 8001.
 
 ## Endpoints
 
@@ -35,6 +56,42 @@ flowchart LR
 | GET | /api/products/low-stock/ | Stock bajo |
 | GET | /api/products/summary/ | Resumen valorizado |
 | GET, POST | /api/movements/ | Entradas y salidas |
+| GET | /api/docs/ | Documentación Swagger |
+
+### Ejemplo: registrar una salida
+
+```http
+POST /api/movements/
+Content-Type: application/json
+
+{"product": 1, "movement_type": "OUT", "quantity": 2, "note": "Venta en tienda"}
+```
+
+## Evidencias
+
+| Documentación Swagger | Prueba con Postman |
+|---|---|
+| ![Swagger](docs/img/swagger.png) | ![Postman](docs/img/postman.png) |
+
+**Dos réplicas y consumo de recursos**
+
+![docker stats](docs/img/docker-stats.png)
+
+**Health check con la base de datos detenida (503)**
+
+![Health 503](docs/img/health-503.png)
+
+## Validación y calidad
+
+| Prueba | Resultado esperado |
+|---|---|
+| `/health/` con la base de datos activa | 200 |
+| `/health/` con `docker compose stop db` | 503 |
+| `docker compose exec web whoami` | app |
+| `docker compose up -d --scale web=2` | Réplicas en los puertos 8000 y 8001 |
+| `python manage.py test api` | Pruebas de API, stock y health |
+
+Cada push ejecuta las pruebas y construye la imagen con GitHub Actions.
 
 ## Decisiones técnicas
 
@@ -63,20 +120,6 @@ flowchart LR
 
 Se usó Claude como asistente para generar código y comandos PowerShell (incluidos Dockerfile, Compose y health check) y para depurar errores, con autorización del docente.
 
+## Autor
 
-## Validación y calidad
-
-| Prueba | Resultado esperado |
-|---|---|
-| `/health/` con la base de datos activa | 200 |
-| `/health/` con `docker compose stop db` | 503 |
-| `docker compose exec web whoami` | app |
-| `docker compose up -d --scale web=2` | Réplicas en los puertos 8000 y 8001 |
-| `python manage.py test api` | Pruebas de API, stock y health |
-
-Cada push ejecuta las pruebas y construye la imagen con GitHub Actions.
-
-## Documentación interactiva
-
-Swagger disponible en http://localhost:8000/api/docs/ (esquema en `/api/schema/`).
-El panel principal muestra stock por categoría e historial de movimientos.
+**Steven Huamanlazo Pariona** · Desarrollo de Aplicaciones Web (IS093A) · UNCP
