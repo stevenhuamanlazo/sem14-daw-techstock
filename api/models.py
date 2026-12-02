@@ -34,3 +34,25 @@ class Product(models.Model):
 
     def __str__(self):
         return f"{self.sku} - {self.name}"
+
+
+class StockMovement(models.Model):
+    class Type(models.TextChoices):
+        IN = "IN", "Entrada"
+        OUT = "OUT", "Salida"
+
+    product = models.ForeignKey(
+        Product, on_delete=models.PROTECT, related_name="movements"
+    )
+    movement_type = models.CharField("tipo", max_length=3, choices=Type.choices)
+    quantity = models.PositiveIntegerField(
+        "cantidad", validators=[MinValueValidator(1)]
+    )
+    note = models.CharField("nota", max_length=200, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.movement_type} {self.quantity} - {self.product.sku}"
