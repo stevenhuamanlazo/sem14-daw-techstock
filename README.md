@@ -23,12 +23,24 @@
 - API REST documentada con Swagger.
 - Imagen multi-stage con usuario no-root y verificación de salud.
 
+## Novedades
+
+- Nginx balancea dos réplicas de la aplicación en http://localhost:8000/.
+- Consultar es público; registrar o modificar requiere iniciar sesión.
+- Exportación del inventario en `/api/products/export/`.
+- Límites de recursos y rotación de logs por contenedor.
+
+Crear el primer usuario: `docker compose exec web python manage.py createsuperuser`
+
 ## Arquitectura
 
 ```mermaid
 flowchart LR
-  U[Navegador / Postman] -->|8000-8001| W[web: Django + Gunicorn]
-  W -->|red interna backend, 5432| D[(db: PostgreSQL 15)]
+  U[Navegador / Postman] -->|8000| N[nginx]
+  N -->|red frontend| W1[web 1]
+  N -->|red frontend| W2[web 2]
+  W1 -->|red interna backend| D[(PostgreSQL 15)]
+  W2 -->|red interna backend| D
   D --- V[(volumen postgres_data)]
 ```
 
@@ -42,7 +54,7 @@ flowchart LR
 6. `docker compose exec web python manage.py seed_data`
 7. Abrir http://localhost:8000/
 
-La documentación Swagger queda en http://localhost:8000/api/docs/. Al ejecutar una sola réplica, Docker puede asignar el puerto 8001.
+La documentación Swagger queda en http://localhost:8000/api/docs/. Se levantan dos réplicas detrás de Nginx.
 
 ## Endpoints
 
@@ -88,7 +100,7 @@ Content-Type: application/json
 | `/health/` con la base de datos activa | 200 |
 | `/health/` con `docker compose stop db` | 503 |
 | `docker compose exec web whoami` | app |
-| `docker compose up -d --scale web=2` | Réplicas en los puertos 8000 y 8001 |
+| `docker compose ps` | nginx, db y dos réplicas de web |
 | `python manage.py test api` | Pruebas de API, stock y health |
 
 Cada push ejecuta las pruebas y construye la imagen con GitHub Actions.
@@ -101,7 +113,7 @@ Cada push ejecuta las pruebas y construye la imagen con GitHub Actions.
 - Credenciales en `.env`, fuera del repositorio.
 - `/health/` devuelve 200 solo si la base de datos responde; si no, 503.
 - Gunicorn como servidor y WhiteNoise para archivos estáticos.
-- Rango de puertos 8000-8001 para poder escalar a dos réplicas.
+- Nginx publica un solo puerto y reparte las peticiones entre las réplicas.
 
 ## Comandos de operación
 
